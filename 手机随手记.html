@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'">
+<title>手机随手记 · 进发货工作台</title>
+<style>
+*{box-sizing:border-box}
+body{margin:auto;max-width:640px;background:#f1f5fa;color:#102f55;font:15px/1.55 system-ui,sans-serif;padding:20px 14px calc(24px + env(safe-area-inset-bottom))}
+header, .bar{display:flex;align-items:center;justify-content:space-between;gap:8px}
+header{padding:0 4px}
+h1,h2,p{margin:0}h1{font-size:24px}h2{font-size:17px}
+small{color:#136150;background:#d8f4eb;border-radius:30px;padding:4px 11px}
+p,output{font-size:13px;color:#536984;margin:6px 0}
+section{padding:16px;background:white;border-radius:16px;margin:13px 0;border:1px solid #dde6f1}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+label{display:block;font-size:14px;color:#334e6d;min-width:0}
+input,select,textarea,button{display:block;width:100%;font:inherit;font-size:16px;min-height:44px;border-radius:9px;padding:9px;border:1px solid #cbd7e6;background:white;color:#102f55;margin-top:4px}
+input[type=date]{min-width:0;appearance:none}
+textarea{resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid #2074ef}
+.wide{grid-column:1/-1}
+button{cursor:pointer;background:#edf4ff;color:#115abc;font-weight:600;border:0}
+button:disabled{opacity:.5}
+.primary{background:#1467de;color:white}
+.remove{background:none;color:#a93a37;font-size:14px;width:auto;margin:0}
+article{border-top:1px solid #e2eaf4;padding:4px 0 12px;margin-top:10px}
+.nums{display:grid;grid-template-columns:1fr .8fr 1fr;gap:8px;margin-top:10px}
+strong{color:#1057b8;overflow-wrap:anywhere}
+#gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+img{display:block;width:100%;height:84px;object-fit:cover;border-radius:8px}
+#status,#photoStatus{color:#924010;overflow-wrap:anywhere}
+#actions{display:grid;grid-template-columns:2fr 3fr;gap:10px}
+[hidden]{display:none!important}
+</style>
+<header><h1>进发货工作台 · 随手记</h1><small>离线可用</small></header>
+<p>每次记录一张单。内容仅留在本页，关闭或刷新前请导出。</p>
+<noscript>请在支持本地 HTML 并允许 JavaScript 的浏览器中打开。</noscript>
+<form id="record" autocomplete="off">
+<section class="grid">
+<label class="wide">项目 / 人名 / 工地（必填）<input id="project" required maxlength="100" placeholder="填写电脑端对应的项目名称"></label>
+<label>日期<input type="date" required id="date"></label>
+<label>分类<select id="kind"><option>进货</option><option>发货</option><option>来料</option><option>焊材</option><option>涂料</option><option>气体</option><option>其他</option><option>退回</option></select></label>
+<label class="wide">往来单位<input id="partner" maxlength="150" placeholder="供应商或收货方"></label>
+<label class="wide">摘要<textarea id="title" rows="2" maxlength="2000" placeholder="单号、用途或其他说明"></textarea></label>
+</section>
+<section>
+<div class="bar"><h2>物品明细</h2><strong id="total"></strong></div>
+<div id="rows"></div>
+<button type="button" id="add">＋ 添加一行</button>
+</section>
+<template id="line">
+<article>
+<div class="bar"><b></b><output></output><button type="button" class="remove">移除</button></div>
+<div class="grid"><label>品名<input maxlength="150"></label><label>规格<input maxlength="150"></label></div>
+<div class="nums"><label>数量<input type="number" min="0" step="any" inputmode="decimal"></label><label>单位<input maxlength="20"></label><label>单价（元）<input type="number" min="0" step="any" inputmode="decimal"></label></div>
+</article>
+</template>
+<section>
+<div class="bar"><h2>单据照片</h2><span id="count">0 / 6</span></div>
+<p>本机压缩为 JPG，原图请保留。轻点缩略图可移除。</p>
+<div id="gallery"></div>
+<input hidden id="files" type="file" accept="image/*" multiple>
+<button type="button" id="pick">＋ 选择照片</button>
+<p id="photoStatus" role="status"></p>
+</section>
+<div id="actions">
+<button type="button" id="copy">复制文字</button>
+<button type="button" id="save" class="primary">导出单条 JSON</button>
+</div>
+<p role="status" id="status"></p>
+<textarea id="plain" hidden readonly aria-label="可手动复制的单据文字" rows="8"></textarea>
+<p>将 JSON 文件传回电脑，在工作台「导入资料」中打开并核对。若浏览器无法下载，可复制文字用微信发送，照片另传。</p>
+</form>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), rows=$('rows'), photos=[], limit=15*1024*1024;
+const now=new Date();
+$('date').value=new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,10);
+$('record').onsubmit=e=>e.preventDefault();
+function refresh(){
+  $('plain').hidden=true;
+  $('status').textContent='';
+  let cents=0, priced=0;
+  const items=[];
+  for(const [i,row] of Array.from(rows.children).entries()){
+    const fields=Array.from(row.querySelectorAll('input'));
+    const [name,spec,q,unit,p]=fields.map(f=>f.value.trim());
+    fields[0].setCustomValidity(!name && (spec||q||unit||p)?'请补充品名':'');
+    const qty=q===''?null:Number(q),price=p===''?null:Number(p);
+    const n=qty===null||price===null?null:Math.sign(qty*price)*Math.round(Math.abs(qty*price)*100+1e-8);
+    const ok=n!==null&&Number.isSafeInteger(n)&&Number.isSafeInteger(cents+n);
+    fields[4].setCustomValidity(n!==null&&!ok?'金额超出范围':'');
+    row.querySelector('b').textContent='第 '+(i+1)+' 行';
+    row.querySelector('output').textContent=ok?'¥ '+(n/100).toFixed(2):'金额待算';
+    if(ok){cents+=n;priced++}
+    if(name)items.push({name,spec,qty,unit,price,amount:ok?n/100:null});
+  }
+  $('total').textContent=priced?(priced<items.length?'已计价 ':'合计 ')+'¥ '+(cents/100).toFixed(2):'合计 —';
+  return items;
+}
+$('record').oninput=()=>{$('project').setCustomValidity('');refresh()};
+$('add').onclick=()=>{
+  if(rows.children.length>=500){$('status').textContent='每条最多 500 行，请拆分记录。';return}
+  const row=$('line').content.firstElementChild.cloneNode(true);
+  row.querySelector('button').onclick=()=>{
+    if(Array.from(row.querySelectorAll('input')).some(f=>f.value)&&!confirm('移除这行明细？'))return;
+    row.remove();refresh();
+  };
+  rows.appendChild(row);refresh();
+};
+$('add').click();
+function drawPhotos(){
+  $('gallery').textContent='';
+  photos.forEach((photo,i)=>{
+    const button=document.createElement('button'),img=new Image();
+    button.type='button';img.src=photo.data;img.alt='移除照片 '+(i+1);button.appendChild(img);
+    button.onclick=()=>{if(confirm('移除照片 '+(i+1)+'？')){photos.splice(i,1);drawPhotos();refresh();$('photoStatus').textContent=''}};
+    $('gallery').appendChild(button);
+  });
+  $('count').textContent=photos.length+' / 6';$('pick').disabled=photos.length>=6;
+}
+async function compress(file){
+  if(file.type==='image/svg+xml')throw Error();
+  const img=new Image(),url=URL.createObjectURL(file);
+  try{
+    await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=reject;img.src=url});
+    const c=document.createElement('canvas');
+    let scale=Math.min(1,1920/Math.max(img.naturalWidth,img.naturalHeight));
+    for(let i=0;i<4;i++){
+      c.width=Math.max(1,Math.round(img.naturalWidth*scale));c.height=Math.max(1,Math.round(img.naturalHeight*scale));
+      const ctx=c.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(img,0,0,c.width,c.height);
+      const data=c.toDataURL('image/jpeg',.84);
+      if(data.startsWith('data:image/jpeg;base64,')&&data.length<2.4*1024*1024)return data;
+      scale*=.78;
+    }
+    throw Error();
+  }finally{URL.revokeObjectURL(url)}
+}
+$('pick').onclick=()=>$('files').click();
+let serial=0;
+$('files').onchange=async e=>{
+  const files=Array.from(e.target.files);e.target.value='';
+  $('pick').disabled=$('save').disabled=true;$('gallery').hidden=true;
+  $('photoStatus').textContent='正在处理照片…';
+  let added=0;
+  for(const f of files){
+    if(photos.length>=6)break;
+    try{const data=await compress(f);photos.push({name:'photo-'+(++serial)+'.jpg',data});added++}catch{}
+  }
+  $('gallery').hidden=$('save').disabled=false;drawPhotos();refresh();
+  $('photoStatus').textContent=files.length===added?'':(files.length-added)+' 张未添加，请检查数量和格式，或另传原图。';
+};
+function record(){
+  const items=refresh(),val=id=>$(id).value.trim(),project=val('project');
+  $('project').setCustomValidity(project?'':'请填写项目、人名或工地');
+  if(!$('record').reportValidity())return;
+  return {version:'SWB-M1',project,date:val('date'),kind:val('kind'),partner:val('partner'),title:val('title'),items,photos};
+}
+$('save').onclick=()=>{
+  const r=record();if(!r)return;
+  const blob=new Blob([JSON.stringify(r)],{type:'application/json'});
+  if(blob.size>limit){$('status').textContent='文件超过 15 MiB，请减少照片或明细。';return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download='进发货工作台-'+r.date+'-'+r.kind+'-'+Date.now()+'.json';
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+  $('status').textContent='请确认已保存 '+a.download+'（含 '+photos.length+' 张照片）。';
+};
+$('copy').onclick=async()=>{
+  const r=record();if(!r)return;
+  const clean=v=>v==null?'':String(v).replace(/[\r\n\t]+/g,' ');
+  const text=['项目：'+r.project,'日期：'+r.date,'类型：'+r.kind,'往来单位：'+r.partner,'摘要：'+r.title].map(clean).concat('','品名\t规格\t数量\t单位\t单价\t金额',r.items.map(x=>[x.name,x.spec,x.qty,x.unit,x.price,x.amount].map(clean).join('\t'))).join('\n');
+  try{await navigator.clipboard.writeText(text);$('status').textContent='已复制文字，照片请另传。'}
+  catch{const box=$('plain');box.value=text;box.hidden=false;box.focus();box.select();$('status').textContent='请长按下方文字全选并复制，照片另传。'}
+};
+</script>
+</html>

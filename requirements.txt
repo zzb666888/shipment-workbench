@@ -1,0 +1,14 @@
+# 核心
+openpyxl
+Pillow
+# 手机配对/证书
+cryptography
+qrcode
+# 单据识别（按需）
+rapidocr-onnxruntime
+numpy
+pillow-heif
+PyMuPDF
+xlrd
+# Windows + WPS/Excel 自动化（按需）
+pywin32

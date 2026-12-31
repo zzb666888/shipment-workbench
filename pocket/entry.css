@@ -1,0 +1,70 @@
+.pe-form{display:grid;gap:14px;color:#142f4b;font-size:15px;line-height:1.5;padding-bottom:8px}
+.pe-form :is(button,input,textarea,select){font:inherit;color:inherit;min-width:0;margin:0}
+.pe-form [hidden]{display:none!important}
+.pe-form :is(button,summary){cursor:pointer;touch-action:manipulation}
+.pe-form button{background:none;border:0;display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:44px;padding:0 8px;font-size:14px;font-weight:600;line-height:1.35;color:#14645e;border-radius:10px}
+.pe-form button:active{background:#e6eff4}
+.pe-form button:disabled{opacity:.52;cursor:wait}
+.pe-form button svg{flex:none;width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.pe-form :focus-visible{outline:3px solid #2464bb;outline-offset:2px}
+.pe-form :is(h2,h3,p){margin:0;line-height:1.48}
+.pe-form h2{font-size:22px;letter-spacing:.02em}
+.pe-form h3,.pe-form summary{font-weight:650;font-size:16px}
+.pe-form .pe-top,.pe-form .pe-split{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.pe-form .pe-hint,.pe-form .pe-status{font-size:13px;line-height:1.55;color:#576e83;overflow-wrap:anywhere}
+.pe-form .pe-status{color:#14645e;text-align:right;max-width:68%}
+.pe-form .pe-danger{color:#aa3f2e}
+.pe-form .pe-box{display:grid;gap:12px;min-width:0;padding:15px 14px;border:1px solid #dee6ee;border-radius:14px;background:white}
+.pe-form .pe-tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pe-form .pe-tools button{min-height:73px;flex-direction:column;background:#edf4fa;color:#24568f;font-size:14px}
+.pe-form .pe-tools svg{width:24px;height:24px}
+.pe-form button.pe-solid{background:#14645e;color:white}
+.pe-form .pe-solid:active{background:#114c49}
+.pe-form .pe-paste{font-size:13px;color:#2464bb;padding-right:0;margin:-10px 0}
+.pe-form .pe-file{display:grid;grid-template-columns:46px minmax(0,1fr) auto auto;gap:7px;align-items:center;border-top:1px solid #e7edf3;padding:8px 0}
+.pe-form .pe-file:last-child{padding-bottom:0}
+.pe-form .pe-preview{background:#edf4fa;color:#2464bb;border-radius:8px;height:46px;display:grid;place-items:center;font-size:12px;padding:0;overflow:hidden}
+.pe-form .pe-preview img{width:46px;height:46px;object-fit:cover}
+.pe-form .pe-clip{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:500;font-size:14px}
+.pe-form .pe-remove{padding:0 4px;min-width:36px;color:#62778d}
+.pe-form .pe-warn{font-size:14px;overflow-wrap:anywhere;color:#874c07;background:#fff6e8;padding:10px;border-radius:10px;white-space:pre-wrap}
+.pe-form .pe-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 9px}
+.pe-form .pe-wide{grid-column:1/-1}
+.pe-form label{display:block;min-width:0;color:#435c74;font-size:14px;font-weight:500}
+.pe-form :is(input,select,textarea){width:100%;max-width:100%;min-height:45px;display:block;margin-top:5px;font-size:16px;font-weight:400;color:#142f4b;background:#fcfdff;border:1px solid #cddae6;border-radius:9px;padding:9px 10px;line-height:1.45}
+.pe-form input[type=date]{min-width:0;appearance:none;-webkit-appearance:none;padding-inline:7px}
+.pe-form input::-webkit-date-and-time-value{text-align:left}
+.pe-form input::placeholder,.pe-form textarea::placeholder{opacity:1;color:#74869a;font-size:14px}
+.pe-form textarea{resize:vertical;min-height:80px}
+.pe-form .pe-suggest{display:flex;overflow:auto;gap:7px;padding-block:4px;margin-block:-7px;max-width:100%}
+.pe-form .pe-suggest button{flex:none;min-height:36px;font-size:13px;font-weight:500;background:#e9f5f2;white-space:nowrap;max-width:100%;overflow:hidden;justify-content:start}
+.pe-form summary{list-style:none;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:6px}
+.pe-form summary::-webkit-details-marker{display:none}
+.pe-form summary::after{content:'';width:8px;height:8px;transform:rotate(45deg);border-right:1.8px solid #5a7186;border-bottom:1.8px solid #5a7186;margin:0 5px 4px 6px}
+.pe-form details[open] summary::after{transform:rotate(225deg);margin-block:4px 0}
+.pe-form summary span{font-size:13px;color:#576e83;font-weight:400;margin-left:auto}
+.pe-form .pe-more summary{font-size:14px;color:#24568f;margin-block:-6px}
+.pe-form details[open]>div{margin-top:10px}
+.pe-form .pe-amount{font-size:19px;font-weight:650;color:#14645e;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.pe-form .pe-row{border-top:1px solid #e1e9f1;padding-top:6px;margin-top:12px}
+.pe-form .pe-row:first-child{margin-top:0}
+.pe-form .pe-row>div:first-child{margin-bottom:4px}
+.pe-form .pe-numbers{grid-template-columns:minmax(0,1fr) minmax(0,.72fr) minmax(0,1fr)}
+.pe-form .pe-numbers input{padding-inline:7px}
+.pe-form .pe-itemtotal{display:flex;gap:12px;align-items:center;justify-content:space-between}
+.pe-form .pe-itemtotal input{width:58%;text-align:right;font-variant-numeric:tabular-nums}
+.pe-form .pe-add{background:#edf6f4}
+.pe-form .pe-save{min-height:52px;font-size:17px;border-radius:13px}
+.pe-form .pe-pay{padding-block:8px;display:block}
+.pe-form .pe-pay[open]{padding-bottom:15px}
+.pe-form .pe-lightbox{padding:10px;border:none;border-radius:14px;background:white;max-width:94vw;max-height:90vh}
+.pe-form .pe-lightbox::backdrop{background:#091e30b8}
+.pe-form .pe-lightbox img{display:block;width:auto;max-width:calc(94vw - 20px);max-height:72vh;object-fit:contain}
+.pe-form .pe-lightbox button{width:100%}
+@media(max-width:365px){
+ .pe-form .pe-box{padding-inline:10px}
+ .pe-form .pe-grid{gap:10px 6px}
+ .pe-form .pe-file{gap:3px}
+ .pe-form input[type=date]{font-size:15px;padding-inline:4px}
+ .pe-form .pe-tools button{padding-inline:4px}
+}

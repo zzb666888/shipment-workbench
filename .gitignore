@@ -1,0 +1,21 @@
+# 本地数据与运行时文件，切勿提交
+data.js
+archive_index.json
+数据库/
+单据原件/
+自动备份/
+手机连接/
+手机组件/
+识别组件/
+本地助手/
+核验*/
+tmp*/
+*.pem
+*.cer
+*.key
+*.db
+*.sqlite*
+发货单模板.xlsx
+__pycache__/
+*.pyc
+.env

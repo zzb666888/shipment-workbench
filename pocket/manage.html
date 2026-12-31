@@ -1,0 +1,13 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>进发货工作台 · 连接 iPhone</title><link rel="stylesheet" href="/manage.css"></head><body>
+<header><a href="http://127.0.0.1:18726/">‹ 电脑工作台</a><span>进发货工作台 / 手机管理</span></header>
+<main><h1>连接 iPhone</h1><p>先让手机和电脑连同一个 Wi-Fi。配对后，出差时可以离线录单、查看已下载的账目和照片。</p>
+<section id="status" aria-live="polite">正在确认电脑连接…</section>
+<div id="pairing"></div>
+<section><h2>出差前检查</h2><ol><li>在手机「同步」页确认历史记录已下载，显示「离线页面已就绪」。</li><li>点「下载或继续保存预览」，保持前台直至全部照片下载完成。原图和表格联网查看。</li><li>打开飞行模式，从主屏幕重新进入进发货工作台，检查能否查账。离线新单留在手机，连接后再打开即可同步。</li></ol>
+<details><summary>异地连接与更换 Wi-Fi 地址</summary>
+<p>异地连接需要手机和电脑加入同一个专用网络。若可使用 NetBird 免费方案，请在<a href="https://docs.netbird.io/get-started/install/windows" target="_blank" rel="noreferrer">电脑</a>和 <a href="https://docs.netbird.io/get-started/install/ios" target="_blank" rel="noreferrer">iPhone</a> 安装客户端，登录自己的同一账号并连接。不要开启公网代理或端口映射。</p>
+<p>在电脑运行「配置手机网络.cmd」，确认列表显示局域网和专网两个地址。等约半分钟，刷新本页，点「生成配对码」，只需给手机安装新增的证书。用原来的主屏幕图标在同一 Wi-Fi 下点一次「立即同步」，确认有两个可用地址。关闭 Wi-Fi 用蜂窝网络试一次。</p>
+<p>电脑 IP 改变时也可重新运行配置脚本。先从原手机图标中的「同步 → 新增或更新电脑地址」输入新地址，确保待同步为零，切勿先删除原图标。证书快到期时可更新，随后在手机重新安装并核对新证书。</p><button data-op="renew">更新服务证书</button></details></section>
+<section><h2>单据怎样进工作台</h2><p>微信图片可以复制或保存到照片，Excel、PDF、Word 文件先「存储到文件」。在进发货工作台「记一笔」里选择附件。手机提交后会标为待核对，电脑保持开机并登录时才能接收。解绑会阻止后续联网访问，不会远程抹掉手机已有的离线副本。</p></section>
+</main><script src="/manage.js"></script></body></html>
