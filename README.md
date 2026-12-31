@@ -1,5 +1,9 @@
 # 进发货工作台 shipment-workbench
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![GitHub stars](https://img.shields.io/github/stars/zzb666888/shipment-workbench?style=social)](https://github.com/zzb666888/shipment-workbench/stargazers)
+[![GitHub issues](https://img.shields.io/github/issues/zzb666888/shipment-workbench)](https://github.com/zzb666888/shipment-workbench/issues)
+
 面向钢结构/建材小团队的本地进发货台账工作台：单据图片识别（本地 OCR + 规则）、
 进货/发货/来料/焊材/涂料/气体分类入账、Excel 原表追加与发货相册、手机端配对同步与离线录单。
 
@@ -34,3 +38,9 @@ python -m unittest discover -p "test_*.py"
 ## License
 
 MIT
+
+
+## 反馈与贡献
+- 试用中遇到问题：欢迎提 Issue，请附输入示例、期望结果和实际结果（注意打码客户/项目信息）。
+- 想要新功能：提 Issue 说明使用场景；有代码改进欢迎 PR。
+- 如果这个工具帮到了你，欢迎 Star 让更多同行看到。
